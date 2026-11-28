@@ -1,0 +1,132 @@
+101. Printing statistics.
+
+=== and_cell ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        3        - wires
+        3        - wire bits
+        3        - public wires
+        3        - public wire bits
+        3        - ports
+        3        - port bits
+        1    7.507 cells
+        1    7.507   sky130_fd_sc_hd__and2_2
+
+   Chip area for module '\and_cell': 7.507200
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== nand_cell ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        3        - wires
+        3        - wire bits
+        3        - public wires
+        3        - public wire bits
+        3        - ports
+        3        - port bits
+        1    6.256 cells
+        1    6.256   sky130_fd_sc_hd__nand2_2
+
+   Chip area for module '\nand_cell': 6.256000
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== not_cell ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        2        - wires
+        2        - wire bits
+        2        - public wires
+        2        - public wire bits
+        2        - ports
+        2        - port bits
+        1    3.754 cells
+        1    3.754   sky130_fd_sc_hd__inv_2
+
+   Chip area for module '\not_cell': 3.753600
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== or_cell ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+        3        - wires
+        3        - wire bits
+        3        - public wires
+        3        - public wire bits
+        3        - ports
+        3        - port bits
+        1    6.256 cells
+        1    6.256   sky130_fd_sc_hd__or2_2
+
+   Chip area for module '\or_cell': 6.256000
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== tt_um_wokwi_481740336442682369 ===
+
+        +----------Local Count, excluding submodules.
+        |        +-Local Area, excluding submodules.
+        |        | 
+       65        - wires
+       79        - wire bits
+       65        - public wires
+       79        - public wire bits
+        4        - ports
+       18        - port bits
+        8   38.787 cells
+        7   35.034   sky130_fd_sc_hd__buf_2
+        1    3.754   sky130_fd_sc_hd__conb_1
+       61        - submodules
+       25        -   and_cell
+       14        -   nand_cell
+       14        -   not_cell
+        8        -   or_cell
+
+   Chip area for module '\tt_um_wokwi_481740336442682369': 38.787200
+     of which used for sequential elements: 0.000000 (0.00%)
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+       69   416.65 tt_um_wokwi_481740336442682369
+        1    7.507 and_cell
+        1    6.256 nand_cell
+        1    3.754 not_cell
+        1    6.256 or_cell
+
+        +----------Count including submodules.
+        |        +-Area including submodules.
+        |        | 
+      234        - wires
+      248        - wire bits
+      234        - public wires
+      248        - public wire bits
+      173        - ports
+      187        - port bits
+        -        - memories
+        -        - memory bits
+        -        - processes
+       69   416.65 cells
+       25   187.68   sky130_fd_sc_hd__and2_2
+        7   35.034   sky130_fd_sc_hd__buf_2
+        1    3.754   sky130_fd_sc_hd__conb_1
+       14    52.55   sky130_fd_sc_hd__inv_2
+       14   87.584   sky130_fd_sc_hd__nand2_2
+        8   50.048   sky130_fd_sc_hd__or2_2
+       61  377.862 submodules
+       25   187.68   and_cell
+       14   87.584   nand_cell
+       14    52.55   not_cell
+        8   50.048   or_cell
+
+   Chip area for top module '\tt_um_wokwi_481740336442682369': 416.649600
+     of which used for sequential elements: 0.000000 (0.00%)
+
