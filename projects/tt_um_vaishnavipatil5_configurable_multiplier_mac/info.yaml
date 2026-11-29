@@ -1,0 +1,50 @@
+# Tiny Tapeout project information
+project:
+  title: "Customizable Exact and Approximate Multiplier with MAC"
+  author: "Afra Feroz, Vaishnavi Patil, Dr. Ramavenkateshwaran, RV College of Engineering "
+  discord: ""
+  description: "An 8-bit configurable exact and approximate multiplier with a 32-bit multiply-accumulate unit."
+  language: "Verilog"
+  clock_hz: 50000000
+
+  tiles: "1x1"
+
+  top_module: "tt_um_vaishnavipatil5_configurable_multiplier_mac"
+
+  source_files:
+    - "project.v"
+    - "configurable_mac.v"
+
+# Pinout
+pinout:
+  # Inputs
+  ui[0]: "Operand data bit 0"
+  ui[1]: "Operand data bit 1"
+  ui[2]: "Operand data bit 2"
+  ui[3]: "Operand data bit 3"
+  ui[4]: "Operand data bit 4"
+  ui[5]: "Operand data bit 5"
+  ui[6]: "Operand data bit 6"
+  ui[7]: "Operand data bit 7"
+
+  # Outputs
+  uo[0]: "Product or accumulator bit 0"
+  uo[1]: "Product or accumulator bit 1"
+  uo[2]: "Product or accumulator bit 2"
+  uo[3]: "Product or accumulator bit 3"
+  uo[4]: "Product or accumulator bit 4"
+  uo[5]: "Product or accumulator bit 5"
+  uo[6]: "Product or accumulator bit 6"
+  uo[7]: "Product or accumulator bit 7"
+
+  # Bidirectional pins (used as inputs)
+  uio[0]: "Operand select"
+  uio[1]: "Load operand"
+  uio[2]: "Exact or approximate mode"
+  uio[3]: "MAC accumulate enable"
+  uio[4]: "Accumulator reset"
+  uio[5]: "Product or accumulator select"
+  uio[6]: "Output byte select bit 0"
+  uio[7]: "Output byte select bit 1"
+
+yaml_version: 6
