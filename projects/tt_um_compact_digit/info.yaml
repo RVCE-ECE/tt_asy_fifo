@@ -1,0 +1,46 @@
+project:
+  title: Pooled handwritten digit classifier with serial debug scan
+  author: YangZhou08
+  discord: ''
+  description: Binary hidden-layer MNIST classifier with on-chip integer weights and
+    argmax
+  language: Verilog
+  clock_hz: 10000000
+  tiles: 2x2
+  analog_pins: 0
+  uses_vapwr: false
+  top_module: tt_um_compact_digit
+  source_files:
+  - project.v
+pinout:
+  ui[0]: Pooled feature / scan data in
+  ui[1]: Readback selector bit 0
+  ui[2]: Readback selector bit 1
+  ui[3]: Readback selector bit 2
+  ui[4]: ''
+  ui[5]: ''
+  ui[6]: Readback enable
+  ui[7]: Feature valid
+  uo[0]: Digit bit 0
+  uo[1]: Digit bit 1
+  uo[2]: Digit bit 2
+  uo[3]: Digit bit 3
+  uo[4]: Prediction valid
+  uo[5]: Busy
+  uo[6]: Readback data bit 8
+  uo[7]: Readback data bit 9 / scan data out
+  uio[0]: Readback data bit 0 when enabled
+  uio[1]: Readback data bit 1 when enabled
+  uio[2]: Readback data bit 2 when enabled
+  uio[3]: Readback data bit 3 when enabled
+  uio[4]: Readback data bit 4 when enabled
+  uio[5]: Readback data bit 5 when enabled
+  uio[6]: Readback data bit 6 when enabled
+  uio[7]: Readback data bit 7 when enabled
+  ua[0]: ''
+  ua[1]: ''
+  ua[2]: ''
+  ua[3]: ''
+  ua[4]: ''
+  ua[5]: ''
+yaml_version: 6
