@@ -1,0 +1,65 @@
+# Tiny Tapeout project information
+project:
+  title:        "Tetris player (on-chip placement search, board features and neural network)"
+  author:       "YangZhou08"
+  discord:      ""
+  description:  "Plays Tetris: receives the board and the piece, simulates every legal placement on chip, evaluates the resulting boards with a small RL-trained neural network and returns the best placement"
+  language:     "Verilog"
+  clock_hz:     10000000       # recommended operating clock; the timing sign-off frequency is stated in docs/info.md
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  tiles: "2x2"
+
+  # Digital design: no analog pins, no 3.3 V supply
+  analog_pins: 0
+  uses_vapwr: false
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_yangzhou08_tetris"
+
+  # src/project.v is the powered gate-level netlist of the custom (Cadence Genus + Innovus) GDS in gds/.
+  source_files:
+    - "project.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "D[0] (data word; D[6:0] select the readback view; scan-in while in scan mode)"
+  ui[1]: "D[1]"
+  ui[2]: "D[2]"
+  ui[3]: "D[3]"
+  ui[4]: "D[4]"
+  ui[5]: "D[5]"
+  ui[6]: "D[6]"
+  ui[7]: "D[7] (EXIT while in scan mode)"
+
+  # Outputs
+  uo[0]: "COL[0] (column of the placement)"
+  uo[1]: "COL[1]"
+  uo[2]: "COL[2]"
+  uo[3]: "COL[3]"
+  uo[4]: "ROT[0] (rotation of the placement)"
+  uo[5]: "ROT[1]"
+  uo[6]: "VALID"
+  uo[7]: "BUSY"
+
+  # Bidirectional pins
+  uio[0]: "D[8] (input)"
+  uio[1]: "D[9] (input)"
+  uio[2]: "WR (input, word strobe)"
+  uio[3]: "SOF (input, 1 = command word; SOF=1 with D[9:8]=11 selects the readback; words 0x3A5, 0x35A start scan mode)"
+  uio[4]: "TOPOUT (output); readback bit 0 while SOF=1 and D[9:8]=11; scan-out while in scan mode"
+  uio[5]: "LINES[0] (output); readback bit 1; 1 in scan mode"
+  uio[6]: "LINES[1] (output); readback bit 2; 0 in scan mode"
+  uio[7]: "LINES[2] (output); readback bit 3; 1 in scan mode"
+
+  # Analog pins - unused (digital design)
+  ua[0]: ""
+  ua[1]: ""
+  ua[2]: ""
+  ua[3]: ""
+  ua[4]: ""
+  ua[5]: ""
+
+# Do not change!
+yaml_version: 6
