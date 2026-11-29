@@ -1,0 +1,46 @@
+project:
+  title: Push-T visual servo with serial debug scan
+  author: YangZhou08
+  discord: ''
+  description: Streaming quantized silhouette matching and closed-loop control of
+    a planar T block
+  language: Verilog
+  clock_hz: 10000000
+  tiles: 2x2
+  analog_pins: 0
+  uses_vapwr: false
+  top_module: tt_um_pusht_servo
+  source_files:
+  - project.v
+pinout:
+  ui[0]: Green bit 0 or position bit 0 / scan data in
+  ui[1]: Green bit 1 or position bit 1
+  ui[2]: Green bit 2 or position bit 2
+  ui[3]: Green bit 3 or position bit 3
+  ui[4]: Red bit 0 or position bit 4
+  ui[5]: Red bit 1 or position bit 5
+  ui[6]: Red bit 2 or position bit 6
+  ui[7]: Red bit 3 or position bit 7
+  uo[0]: Selected action coordinate bit 0
+  uo[1]: Selected action coordinate bit 1
+  uo[2]: Selected action coordinate bit 2
+  uo[3]: Selected action coordinate bit 3
+  uo[4]: Selected action coordinate bit 4
+  uo[5]: Selected action coordinate bit 5
+  uo[6]: Selected action coordinate bit 6
+  uo[7]: Selected action coordinate bit 7 / scan data out
+  uio[0]: Blue bit 0
+  uio[1]: Blue bit 1
+  uio[2]: Blue bit 2
+  uio[3]: Blue bit 3
+  uio[4]: Command bit 0
+  uio[5]: Command bit 1
+  uio[6]: Read Y select
+  uio[7]: Action valid output
+  ua[0]: ''
+  ua[1]: ''
+  ua[2]: ''
+  ua[3]: ''
+  ua[4]: ''
+  ua[5]: ''
+yaml_version: 6
