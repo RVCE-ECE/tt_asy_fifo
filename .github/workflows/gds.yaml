@@ -99,6 +99,7 @@ jobs:
         run: |
           start=$(date +%s)
           for config in tt/microtile/build/*/*/src/config_merged.json; do
+            [ -e "$config" ] || continue  # no micro tiles on the shuttle
             pdk=$(basename $(dirname $(dirname $(dirname $config))))
             nix-shell $GITHUB_WORKSPACE/librelane-micro/shell.nix --run "python -m librelane --manual-pdk --pdk-root $PDK_ROOT --pdk $pdk --hide-progress-bar $config"
           done
