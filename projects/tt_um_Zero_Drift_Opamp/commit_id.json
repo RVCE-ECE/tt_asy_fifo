@@ -1,0 +1,9 @@
+{
+  "app": "custom_gds action",
+  "repo": "https://github.com/RVCE-ECE/Zero_Drift_Opamp",
+  "commit": "ce8992129d036dd63941d7f6336db00c73983bc6",
+  "workflow_url": "https://github.com/RVCE-ECE/Zero_Drift_Opamp/actions/runs/46298681802",
+  "project_id": 7107,
+  "sort_id": 1795984393112,
+  "analog": true
+}
