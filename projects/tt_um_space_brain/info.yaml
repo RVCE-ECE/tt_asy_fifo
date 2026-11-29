@@ -1,0 +1,44 @@
+project:
+  title: "Space Brain"
+  author: "Space Brain contributors"
+  discord: ""
+  description: "Triple-redundant event-driven vibration and fault detector"
+  language: "Verilog"
+  clock_hz: 50000000
+  tiles: "1x1"
+  top_module: "tt_um_space_brain"
+  source_files:
+    - "async_sensor_capture.v"
+    - "event_lif_core.v"
+    - "tmr_voter.v"
+    - "tt_um_space_brain.v"
+
+pinout:
+  ui[0]: "sensor_amplitude[0]"
+  ui[1]: "sensor_amplitude[1]"
+  ui[2]: "sensor_amplitude[2]"
+  ui[3]: "sensor_amplitude[3]"
+  ui[4]: "sensor_amplitude[4]"
+  ui[5]: "sensor_amplitude[5]"
+  ui[6]: "sensor_amplitude[6]"
+  ui[7]: "sensor_amplitude[7]"
+
+  uo[0]: "alarm_tmr_voted"
+  uo[1]: "alarm_raw_a"
+  uo[2]: "tmr_mismatch_flag"
+  uo[3]: "spike_pulse_voted"
+  uo[4]: "v_mem_top4[0]"
+  uo[5]: "v_mem_top4[1]"
+  uo[6]: "v_mem_top4[2]"
+  uo[7]: "v_mem_top4[3]"
+
+  uio[0]: "ext_valid_async"
+  uio[1]: "cfg_delta_th[0]"
+  uio[2]: "cfg_delta_th[1]"
+  uio[3]: "cfg_delta_th[2]"
+  uio[4]: "cfg_delta_th[3]"
+  uio[5]: "cfg_leak_shift[0]"
+  uio[6]: "cfg_leak_shift[1]"
+  uio[7]: "cfg_alarm_th_sel"
+
+yaml_version: 6
