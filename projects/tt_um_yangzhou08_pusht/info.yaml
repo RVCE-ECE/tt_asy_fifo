@@ -1,0 +1,65 @@
+# Tiny Tapeout project information
+project:
+  title:        "Push-T visuomotor policy (image moments + hardwired MLP)"
+  author:       "YangZhou08"
+  discord:      ""
+  description:  "Closed-loop Push-T robot policy: streams a 32x32 RGB444 frame and the agent position, returns the next agent target; all weights are constant logic"
+  language:     "Verilog"
+  clock_hz:     10000000       # documented operating clock; timing signed off at 20 MHz (50 ns), any lower frequency works
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  tiles: "2x2"
+
+  # Digital design: no analog pins, no 3.3 V supply
+  analog_pins: 0
+  uses_vapwr: false
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_yangzhou08_pusht"
+
+  # src/project.v is the powered gate-level netlist of the custom (Cadence Genus + Innovus) GDS in gds/.
+  source_files:
+    - "project.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "D[0] (frame word data); SCAN_IN in scan mode"
+  ui[1]: "D[1]"
+  ui[2]: "D[2]"
+  ui[3]: "D[3]"
+  ui[4]: "D[4]"
+  ui[5]: "D[5]"
+  ui[6]: "D[6]"
+  ui[7]: "D[7]; in scan mode: 0 = shift, 1 = leave scan mode"
+
+  # Outputs
+  uo[0]: "ACT[0] while VALID, else ROW[0]; readback bit 0 while a readback view is selected; scan mode: SCAN_OUT"
+  uo[1]: "ACT[1] while VALID, else ROW[1]; readback bit 1 while a readback view is selected; scan mode: 0"
+  uo[2]: "ACT[2] while VALID, else ROW[2]; readback bit 2 while a readback view is selected; scan mode: 1"
+  uo[3]: "ACT[3] while VALID, else ROW[3]; readback bit 3 while a readback view is selected; scan mode: 1"
+  uo[4]: "ACT[4] while VALID, else ROW[4]; readback bit 4 while a readback view is selected; scan mode: 1"
+  uo[5]: "ACT[5] while VALID, else PIXEL_PHASE; readback bit 5 while a readback view is selected; scan mode: 0"
+  uo[6]: "ACT[6] while VALID, else BUSY; readback bit 6 while a readback view is selected; scan mode: 1"
+  uo[7]: "ACT[7] while VALID, else ERR; readback bit 7 while a readback view is selected; scan mode: 0"
+
+  # Bidirectional pins
+  uio[0]: "D[8] (input)"
+  uio[1]: "D[9] (input)"
+  uio[2]: "D[10] (input)"
+  uio[3]: "D[11] (input)"
+  uio[4]: "STB (input, word strobe; shift strobe in scan mode)"
+  uio[5]: "SYNC (input, episode reset)"
+  uio[6]: "SEL (input, 0: action x, 1: action y)"
+  uio[7]: "VALID (output; 0 in scan mode)"
+
+  # Analog pins - make sure to also set "analog_pins" above, else the pins won't be connected
+  ua[0]: ""
+  ua[1]: ""
+  ua[2]: ""
+  ua[3]: ""
+  ua[4]: ""
+  ua[5]: ""
+
+# Do not change!
+yaml_version: 6
