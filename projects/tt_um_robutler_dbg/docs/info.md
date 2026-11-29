@@ -21,7 +21,29 @@ fault points at the step that made it. Everything is read through a small SPI re
 - Two floating-gate pFETs for charge-injection and retention experiments, one in thin oxide (1.8 V devices, 4.23 nm) and one
   in thick oxide (5 V devices, 11.75 nm), built the same way: a 1 / 0.5 um pFET whose poly gate has no contact to anything,
   coupled to its drain by a MOS capacitor, with its source and well on `ua[2]` and its drain on the Kelvin pins (MODE 8 thin,
-  MODE 7 thick). The same readout and programming for both, so the two oxides compare directly.
+  MODE 7 thick). The same readout and programming for both, so the two oxides compare directly. Only the thin one can be
+  erased electrically: its floating gate is also the gate of a minimum thin-oxide tunnelling capacitor (a 0.42 / 0.15 um pFET in its own n-well, source, drain and well joined), whose plate is driven by an
+  on-chip charge pump.
+- The erase charge pump: a 3-stage Dickson pump from the 1.8 V supply on 5 V (thick-oxide) devices, native nFET diodes and
+  MOS capacitors of about 46 fF per stage, clocked by the modulator's comparator clock (1.024 MHz). It runs only while the
+  modulator is powered up (CTRL2[5]) and then holds the plate at about 5.5 V (simulation: 5.24 / 5.48 / 5.69 V at the ss, tt
+  and ff corners, settled within 0.1 ms); when the modulator is powered down a switch pulls the plate to about 0.1 V within
+  2 us. With the plate high, electrons tunnel out of the floating gate through the thin oxide (Fowler-Nordheim), which
+  raises its voltage: an electrical erase. Each erase stresses the 1.8 V oxide at 11 to 13 MV/cm, which limits the device to
+  roughly 1e5 erase steps.
+  If the tunnelling oxide breaks, the failure stays inside this tile. The pump plate connects only to the tunnelling
+  capacitor, the gate of the output capacitor (whose channel is the 1.8 V supply), the last pump diode and the discharge
+  switch; it reaches no pin. The pump can source at most about 0.1 uA (46 fF x 1.024 MHz x 1.8 V), so a broken tunnelling
+  oxide ties the floating gate to the plate: about 5.5 V while the modulator runs, about 0.1 V once it is powered down. The
+  thin floating-gate pFET then reads as an ordinary pFET with a fixed gate, and erase stops working (the thick one is not
+  connected to the plate). The next oxides in line are
+  that pFET's gate (to its source and well on `ua[2]`) and the coupling capacitor (to its drain on the Kelvin pins). Only if
+  one of those breaks as well does `ua[2]` or the Kelvin node gain a path: to the pump (at most about 0.1 uA) while the
+  modulator runs, or to ground through the discharge switch (two 0.42/0.5 um nFETs in series) while it is powered down. That
+  offsets the island current rows and the Kelvin readings, which is why the island rows come before any erase. If the output
+  capacitor's oxide breaks, it shorts the plate to the 1.8 V supply. The plate then cannot rise, and the pump's sub-microamp
+  current flows back into the supply it came from. Neither case can reach the chip's supply rails beyond this tile's own
+  microamps, or touch any other tile.
 - A supply island on `ua[2]` with a 64-flop chain and an inverter chain at full placement density.
 - Supply taps at the tile centre and edge, and a 4-step load bank, for IR drop through the probe pin `ua[5]`.
 - A first-order delta-sigma modulator built from copies of the blocks of the modulator in tt_um_robutler_dsm on this
@@ -61,7 +83,7 @@ read address, and a write followed by one read frame returns the value as writte
 | 0x08 | MODE | [3:0] Kelvin structure (1, 2 via chains licon+mcon, via; 3 poly resistor; 4 n-well resistor; 5 floating-gate nFET A, 6 reference nFET B; 7 thick-oxide floating-gate pFET; 8 thin-oxide floating-gate pFET), [4] `ua[3]` on the antenna gates, [5] keepers, [6] chain driver on, [7] driven level |
 | 0x09 | STATUS (read) | [3:0] via chain far ends, [4] thick floating-gate pFET drain, [5] thin floating-gate pFET drain (each 1 when it conducts), [7] island chain output, [8] island active, [9] `ui[6]`, [10] `ui[5]`, [11] count overflow, [12] signature busy, [13] signature done, [14] count busy, [15] count done |
 | 0x0A | SCRATCH | [7:0] |
-| 0x0B | CTRL2 | [3:0] load steps, [4] dither, [5] modulator power up, [6] modulator input to VCM, [7] routing-stress ring to `uio[7]`, [9:8] island chain input (0, 1, clk/16, LFSR), [10] island chain into the signature |
+| 0x0B | CTRL2 | [3:0] load steps, [4] dither, [5] modulator power up (also runs the erase pump), [6] modulator input to VCM, [7] routing-stress ring to `uio[7]`, [9:8] island chain input (0, 1, clk/16, LFSR), [10] island chain into the signature |
 
 Other pins: `ui[3]` scan enable, `ui[4]` scan in, `ui[5]` test mode (hold low in use), `ui[6]` island I/O enable, `ui[7]`
 echo in; `uo[1]` selected ring divided, `uo[2]` scan out, `uo[3]` modulator bit, `uo[4]` its sampling phase, `uo[5]` the
@@ -94,11 +116,19 @@ comparator, `uo[6]` echo, `uo[7]` `clk` / 256; `uio[0..3]` via chain ends, `uio[
 8. `p8_modulator`: set `ua[3]` (for example 1.05 V or 0.75 V, DC through at most 500 ohm), write CTRL2 = 0x0020 (power up,
    dither off, input not shorted), capture `uo[3]` on 4,096 rising edges of `uo[4]` after 12 clocks: the density of ones
    is inside 0.617 to 0.717 at 1.05 V and 0.283 to 0.383 at 0.75 V.
-9. `p9_floating_gate`: MODE = 8 (thin) or 7 (thick), keepers off, puts one floating-gate pFET on the Kelvin pins. With `ua[2]` at 1.8 V, sweep
+9. `p9_floating_gate`: MODE = 8 (thin) or 7 (thick), keepers off, puts one floating-gate pFET on the Kelvin pins. Keep CTRL2[5] (modulator
+   power up) at 0 for every read and injection pulse: while the modulator runs, the erase pump is on and raises the gate. With `ua[2]` at 1.8 V, sweep
    `ua[0]` from 0 to 1.8 V with `ua[1]` as the remote sense and read the current: the first curve gives the gate charge the
    process left on it, which is not known in advance. Inject with short pulses at a raised `ua[2]` (at most 3.3 V) with
-   `ua[0]` at 0 V, and read the curve after each pulse; then repeat the read over hours and days for retention. Erase is UV
-   on an open die only. `ua[2]` is also the island supply: keep `ui[6]` low and the island enable bit clear while it is above
+   `ua[0]` at 0 V, and read the curve after each pulse; then repeat the read over hours and days for retention.
+   Erase (thin device only; the thick one has no tunnelling capacitor and keeps its charge): MODE = 0 (the drain floats), `ua[2]` at 1.8 V, keepers off, then power the modulator up (CTRL2[5] = 1) for a
+   timed pulse and back down; the pump needs about 0.1 ms to reach its level, then the gate rises by about 0.1 V per 10 ms
+   at 5.0 V on the plate and about 0.4 V per 10 ms at 5.5 V (device simulation of the tunnelling, from a gate at -0.5 V;
+   the rate falls as the gate rises, so erase is self-limiting). Start with 1 ms pulses, read the curve after each, and
+   lengthen them while the step stays below 0.1 V: the `ua[0]` voltage where the current falls to 1 nA moves by
+   about -0.13 V per +0.1 V of gate. The plate level depends on the corner (5.2 to 5.7 V), so the step size is measured, not
+   assumed. Running the modulator (`p8`) erases the gate in the same way: run `p8` before the floating-gate program or read
+   the curve again after it. `ua[2]` is also the island supply: keep `ui[6]` low and the island enable bit clear while it is above
    1.8 V. Both devices share `ua[2]`, so a pulse programs the one whose drain is held at 0 V through its switch (MODE 7 or 8)
    and only stresses the other, whose drain floats. Pulses above 1.8 V are a deliberate stress of 1.8 V devices, and they also
    reach the island's cells: run the island
@@ -149,7 +179,8 @@ Thick-oxide device (MODE 7), same conditions:
 | 0.6 V | 6.7 / 3.5 / 11.3 uA | 1.0 uA | 0.47 V |
 
 There is no floating-gate model in the process kit: the curves are a plain pFET at an assumed charge, without gate leakage
-or injection. The measurement is the point of the structure (calibration of device simulation).
+or injection, and without the tunnelling capacitor's added load on the gate (about 1 to 2 fF of a gate total near 17 fF), which lowers
+the drain coupling slightly. The measurement is the point of the structure (calibration of device simulation).
 
 ## External hardware
 
@@ -164,9 +195,9 @@ except the Tiny Tapeout precheck, which is Tiny Tapeout's own.
 
 | Check | Result |
 |---|---|
-| Tiny Tapeout precheck (tt-support-tools 21568ef7, and the GitHub action) | pass: 17 checks, 0 failures, 0 errors; Magic full DRC count 0 |
+| Tiny Tapeout precheck (tt-support-tools af6a6018 and the shuttle's 7d2d2ef5, and the GitHub action) | pass: 17 checks, 0 failures, 0 errors; Magic full DRC count 0 |
 | DRC | 0 findings, with certificate replay accepted (445 of 456 rules judged) |
-| LVS | match, certificate accepted: 18,800 layout devices, 9,619 nets, including the island supply and both floating gates |
+| LVS | match, certificate accepted: 18,819 layout devices, 9,628 nets, including the island supply, the three floating gates and the erase pump |
 | Antenna | 0 violations; the floating gate of nFET A carries a met3 line at about 92 % of the antenna limit by design |
 | Static timing of the two digital blocks (core and supply island), with signal integrity | met at ss, tt and ff; worst hold +16.3 ps (core) and +12.1 ps (island), both at ff |
 | Gate-level simulation of the digital blocks with extracted delays (SDF) | cocotb 8 of 8 tests pass at tt, ss and ff |
@@ -176,7 +207,7 @@ except the Tiny Tapeout precheck, which is Tiny Tapeout's own.
 The analog top is checked by LVS and the post-layout modulator simulation, not by gate-level simulation. Extraction is
 capacitance only, so timing and modulator results do not include wire resistance. The ss side of the probe-voltage bands is
 not judged, and the supply taps (PROBE 10 to 13) have no expected value. The expected values for the other structures are in
-expected.json (sha256 above). Its comb 7 and comb 8 rows describe the two combs that the floating-gate pFETs replaced and do not apply.
+expected.json (sha256 above). Its comb 7 and comb 8 rows describe the two combs that the erase pump and the floating-gate pFETs replaced and do not apply.
 
 ### Bring-up programs in simulation
 
@@ -195,8 +226,8 @@ SDF of each corner (with wire delays; each ring's arcs as the ring prediction ta
 | `p7_load_probe` | PASS (37 of 37 checks) | PASS (37 of 37 checks) | PASS (37 of 37 checks) |
 | `p8_modulator_1.05V` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
 | `p8_modulator_0.75V` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
-| `p9_floating_gate` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
-| `p10_charplan` | PASS (91 of 91 checks, 31 recorded) | PASS (82 of 82 checks, 40 recorded) | PASS (91 of 91 checks, 31 recorded) |
+| `p9_floating_gate` | PASS (5 of 5 checks) | PASS (5 of 5 checks) | PASS (5 of 5 checks) |
+| `p10_charplan` | PASS (94 of 94 checks, 31 recorded) | PASS (85 of 85 checks, 40 recorded) | PASS (94 of 94 checks, 31 recorded) |
 
 The twin uses the sign-off SDF with its wire delays and with each ring's arcs as the ring prediction takes them (two cut timing runs; the plain SDF lacks the ring enable gate's feedback arc, which the timing constraints disable to break the loop). Every ring then runs within 1.3 % of its static-timing value at tt, and at ss and ff on that corner's band edge within two counts of the 1,024-clock window, so the twin judges each ring against its own corner's static-timing value within two count steps; on the board, with no corner, the band is the verdict. Every ring oscillates at every corner, and with no ring selected COUNT stays 0.
 
