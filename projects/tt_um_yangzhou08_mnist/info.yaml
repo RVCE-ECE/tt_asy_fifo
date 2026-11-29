@@ -1,0 +1,65 @@
+# Tiny Tapeout project information
+project:
+  title:        "MNIST digit classifier (binary/ternary CNN, all weights in logic)"
+  author:       "YangZhou08"
+  discord:      ""
+  description:  "Streaming binarized CNN that classifies 28x28 one-bit MNIST images entirely on chip (ternary weights as constant logic, on-chip argmax)"
+  language:     "Verilog"
+  clock_hz:     10000000       # recommended; signed off at 25 MHz (40 ns), any lower frequency works
+
+  # How many tiles your design occupies? A single tile is about 167x108 uM.
+  tiles: "2x2"
+
+  # Digital design: no analog pins, no 3.3 V supply
+  analog_pins: 0
+  uses_vapwr: false
+
+  # Your top module name must start with "tt_um_". Make it unique by including your github username:
+  top_module:  "tt_um_yangzhou08_mnist"
+
+  # src/project.v is the powered gate-level netlist of the custom (Cadence Genus + Innovus) GDS in gds/.
+  source_files:
+    - "project.v"
+
+# The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
+pinout:
+  # Inputs
+  ui[0]: "DATA (pixel bit, 1 = ink)"
+  ui[1]: "STROBE (pixel handshake request)"
+  ui[2]: "START (abort / new image)"
+  ui[3]: "DBG_SEL[0] (bring-up readback select)"
+  ui[4]: "DBG_SEL[1]"
+  ui[5]: "DBG_SEL[2]"
+  ui[6]: "DBG_STEP (rotate class scores, after DONE)"
+  ui[7]: "DBG_EN (drive uio with the readback byte)"
+
+  # Outputs
+  uo[0]: "DIGIT[0]"
+  uo[1]: "DIGIT[1]"
+  uo[2]: "DIGIT[2]"
+  uo[3]: "DIGIT[3]"
+  uo[4]: "DONE (result valid)"
+  uo[5]: "ACK (pixel handshake acknowledge)"
+  uo[6]: "BUSY"
+  uo[7]: "ERR (protocol error, sticky)"
+
+  # Bidirectional pins
+  uio[0]: "DBG[0] (output while DBG_EN = 1); else input SCAN_EN"
+  uio[1]: "DBG[1] (output while DBG_EN = 1); else input SCAN_IN"
+  uio[2]: "DBG[2] (output while DBG_EN = 1); SCAN_OUT (output while the scan chain shifts)"
+  uio[3]: "DBG[3] (readback byte, output only while DBG_EN = 1)"
+  uio[4]: "DBG[4] (readback byte, output only while DBG_EN = 1)"
+  uio[5]: "DBG[5] (readback byte, output only while DBG_EN = 1)"
+  uio[6]: "DBG[6] (readback byte, output only while DBG_EN = 1)"
+  uio[7]: "DBG[7] (readback byte, output only while DBG_EN = 1)"
+
+  # Analog pins - make sure to also set "analog_pins" above, else the pins won't be connected
+  ua[0]: ""
+  ua[1]: ""
+  ua[2]: ""
+  ua[3]: ""
+  ua[4]: ""
+  ua[5]: ""
+
+# Do not change!
+yaml_version: 6
