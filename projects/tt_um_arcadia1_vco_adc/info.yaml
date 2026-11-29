@@ -3,9 +3,9 @@ project:
   title:        "2nd-order VCO Delta-Sigma ADC"      # Project title
   author:       "Zhishuai Zhang"      # Your name
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Pseudo-differential second-order closed-loop VCO delta-sigma ADC: OTA integrator, ring-VCO quantizer, 7-element resistor DAC per half"      # One line description of what your project does
+  description:  "1.8V pseudo-differential 2nd-order VCO Delta-Sigma ADC with aux-OTA linearized V-to-I and dual-mode on-chip Sinc3 CIC decimator (312.5 kS/s 15-bit PCM + DRDY)"      # One line description of what your project does
   language:     "Analog" # other examples include Verilog, Amaranth, VHDL, etc
-  clock_hz:     10000000       # Clock frequency in Hz (or 0 if not applicable)
+  clock_hz:     20000000       # Clock frequency in Hz (or 0 if not applicable)
 
   # How many tiles your design occupies? A single tile is about 167x108 uM.
   tiles: "1x2"          # Valid values for analog projects: 1x2, 2x2
@@ -25,7 +25,7 @@ project:
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
   # Inputs
-  ui[0]: ""
+  ui[0]: "MODE_RAW (0: on-chip Sinc3 CIC 15-bit PCM + DRDY, 1: CIC clock-gated off, raw phases)"
   ui[1]: ""
   ui[2]: ""
   ui[3]: ""
@@ -35,24 +35,24 @@ pinout:
   ui[7]: ""
 
   # Outputs
-  uo[0]: "PHP6 (P half, sampled ring stage 6 output)"
-  uo[1]: "PHP4 (P half, sampled ring stage 4 output)"
-  uo[2]: "PHP1 (P half, sampled ring stage 1 output)"
-  uo[3]: "PHP2 (P half, sampled ring stage 2 output)"
-  uo[4]: "PHP5 (P half, sampled ring stage 5 output)"
-  uo[5]: "PHP3 (P half, sampled ring stage 3 output)"
-  uo[6]: "PHP0 (P half, sampled ring stage 0 output)"
-  uo[7]: "MONP (P ring stage 0 output, unsampled)"
+  uo[0]: "PCM[0] / PHP6 (CIC bit 0 when ui[0]=0; P ring stage 6 when ui[0]=1)"
+  uo[1]: "PCM[1] / PHP4 (CIC bit 1 when ui[0]=0; P ring stage 4 when ui[0]=1)"
+  uo[2]: "PCM[2] / PHP1 (CIC bit 2 when ui[0]=0; P ring stage 1 when ui[0]=1)"
+  uo[3]: "PCM[3] / PHP2 (CIC bit 3 when ui[0]=0; P ring stage 2 when ui[0]=1)"
+  uo[4]: "PCM[4] / PHP5 (CIC bit 4 when ui[0]=0; P ring stage 5 when ui[0]=1)"
+  uo[5]: "PCM[5] / PHP3 (CIC bit 5 when ui[0]=0; P ring stage 3 when ui[0]=1)"
+  uo[6]: "PCM[6] / PHP0 (CIC bit 6 when ui[0]=0; P ring stage 0 when ui[0]=1)"
+  uo[7]: "PCM[7] / MONP (CIC bit 7 when ui[0]=0; P unsampled monitor when ui[0]=1)"
 
   # Bidirectional pins
-  uio[0]: "MONN (N ring stage 0 output, unsampled)"
-  uio[1]: "PHN0 (N half, sampled ring stage 0 output)"
-  uio[2]: "PHN3 (N half, sampled ring stage 3 output)"
-  uio[3]: "PHN5 (N half, sampled ring stage 5 output)"
-  uio[4]: "PHN2 (N half, sampled ring stage 2 output)"
-  uio[5]: "PHN1 (N half, sampled ring stage 1 output)"
-  uio[6]: "PHN4 (N half, sampled ring stage 4 output)"
-  uio[7]: "PHN6 (N half, sampled ring stage 6 output)"
+  uio[0]: "PCM[8] / MONN (CIC bit 8 when ui[0]=0; N unsampled monitor when ui[0]=1)"
+  uio[1]: "PCM[9] / PHN0 (CIC bit 9 when ui[0]=0; N ring stage 0 when ui[0]=1)"
+  uio[2]: "PCM[10] / PHN3 (CIC bit 10 when ui[0]=0; N ring stage 3 when ui[0]=1)"
+  uio[3]: "PCM[11] / PHN5 (CIC bit 11 when ui[0]=0; N ring stage 5 when ui[0]=1)"
+  uio[4]: "PCM[12] / PHN2 (CIC bit 12 when ui[0]=0; N ring stage 2 when ui[0]=1)"
+  uio[5]: "PCM[13] / PHN1 (CIC bit 13 when ui[0]=0; N ring stage 1 when ui[0]=1)"
+  uio[6]: "PCM[14] / PHN4 (CIC sign MSB when ui[0]=0; N ring stage 4 when ui[0]=1)"
+  uio[7]: "DRDY / PHN6 (312.5 kHz 50% data-ready when ui[0]=0; N ring stage 6 when ui[0]=1)"
 
   # Analog pins - make sure to also set "analog_pins" above, else the pins won't be connected
   ua[0]: "VINP (positive analog input, around 0.9 V)"
