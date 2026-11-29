@@ -55,6 +55,16 @@ jobs:
       - name: Update caravel configuration
         run: python ./tt/configure.py --update-shuttle
 
+      # The micro tile container and filler are hardened with the LibreLane tt-gds-action uses
+      # for projects; the shuttle's own LIBRELANE_TAG (3.0.0.dev40) leaves met4 shorts in the
+      # container. Drop this checkout once LIBRELANE_TAG is 3.0.14 or newer.
+      - name: Checkout LibreLane repo (micro tile container)
+        uses: actions/checkout@v7
+        with:
+          repository: librelane/librelane
+          path: librelane-micro
+          ref: '3.0.14'
+
       - name: Install Nix and configure FOSSi cache
         uses: cachix/install-nix-action@v31
         with:
@@ -84,6 +94,37 @@ jobs:
         run: |
           sed -i 's|^ cifwidth rpm_generate 1270 |# DISABLED for false positives: \0|' \
             ${{ env.PDK_ROOT }}/sky130A/libs.tech/magic/sky130A.tech
+
+      - name: Harden micro tile container and filler
+        run: |
+          start=$(date +%s)
+          for config in tt/microtile/build/*/*/src/config_merged.json; do
+            pdk=$(basename $(dirname $(dirname $(dirname $config))))
+            nix-shell $GITHUB_WORKSPACE/librelane-micro/shell.nix --run "python -m librelane --manual-pdk --pdk-root $PDK_ROOT --pdk $pdk --hide-progress-bar $config"
+          done
+          echo "micro tile container and filler harden: $(( $(date +%s) - start )) s" | tee -a $GITHUB_STEP_SUMMARY
+
+      # Each container is the generic one with the placeholders swapped for its micro tiles
+      - name: Assemble micro tile containers
+        run: python ./tt/configure.py --assemble-micro-containers
+
+      - name: LVS check for the micro tile containers
+        run: |
+          export MAGIC=$(nix-shell $GITHUB_WORKSPACE/librelane/shell.nix --run "command -v magic" | tail -n 1)
+          export NETGEN=$(nix-shell $GITHUB_WORKSPACE/librelane/shell.nix --run "command -v netgen" | tail -n 1)
+          python ./tt/configure.py --check-micro-containers
+
+      - name: upload micro tile container build
+        if: success() || failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: microtile_build
+          path: |
+            tt/microtile/build/*/views
+            tt/microtile/build/*/*/src/config_merged.json
+            tt/microtile/build/*/*/src/runs/*/resolved.json
+            tt/microtile/build/*/*/src/runs/*/flow.log
+            tt/microtile/build/*/*/src/runs/*/final/metrics.*
 
       # Patch all digital projects to work around the poly density issue
       - name: Patch projects for poly density issue

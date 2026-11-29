@@ -39,6 +39,24 @@ Run the following commands to generate the configuration for building Tiny Tapeo
 python tt/configure.py --update-shuttle
 ```
 
+## Micro tile containers
+
+The container and the filler are hardened with LibreLane 3.0.14, the version tt-gds-action uses for projects: the shuttle's own `LIBRELANE_TAG` leaves met4 shorts in the container. Clone it next to the other LibreLane:
+
+```bash
+git clone --depth 1 --branch 3.0.14 https://github.com/librelane/librelane ~/librelane-micro
+```
+
+Then harden the container and the filler, assemble one container per group of micro tiles, and check their LVS:
+
+```bash
+for config in tt/microtile/build/*/*/src/config_merged.json; do
+  nix-shell ~/librelane-micro/shell.nix --run "python -m librelane --manual-pdk --pdk sky130A $config"
+done
+python tt/configure.py --assemble-micro-containers
+nix-shell ${LIBRELANE_ROOT}/shell.nix --run "python tt/configure.py --check-micro-containers"
+```
+
 ## Harden
 
 ```bash
