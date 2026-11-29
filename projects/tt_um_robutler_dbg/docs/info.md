@@ -10,10 +10,18 @@ fault points at the step that made it. Everything is read through a small SPI re
   that counts its edges over a window of `clk` cycles.
 - A 16-bit LFSR and signature register (MISR) for an at-speed check of the synthesised logic.
 - A scan chain through all of the control logic (`ui[3]`, `ui[4]`, `uo[2]`, with `ui[5]` high), on a REDA-built clock tree.
-- Via chains of 200 cuts each (licon on poly with mcon, via, via2, via3) with digital continuity flags on `uio[0..3]` and
-  four-wire (Kelvin) access through `ua[0]` and `ua[1]`.
-- An antenna pair: two identical nfets, one with its gate on a long met3 line close to the antenna limit, one on a short line.
-- Two minimum-space met1/met2 combs with a short flag and Kelvin leakage access.
+- Via chains of 200 cuts each (licon on poly with mcon, via) with digital continuity flags on `uio[0..1]` and four-wire
+  (Kelvin) access through `ua[0]` and `ua[1]`.
+- Two sheet resistors on the same four-wire paths (MODE 3 and 4, continuity flags on `uio[2..3]`): unsilicided n+ poly, three
+  straight 1 x 45 um rows in series (135 squares), for the gate poly doping; and n-well, two straight 2 x 44.2 um rows in
+  series (44.2 squares) with n+ taps at the ends, for the n-well dose under the floating gates and capacitors.
+- A floating-gate nFET with a control gate, beside its reference: two identical nfets 1 / 0.15 um. A's gate has no contact
+  to anything (a long met3 line close to the antenna limit, then a 3 / 1 um MOS capacitor to the control gate on `ua[3]`), so
+  the charge the process leaves on it is the plasma-charging witness, read as a number; B's gate is driven from `ua[3]`.
+- Two floating-gate pFETs for charge-injection and retention experiments, one in thin oxide (1.8 V devices, 4.23 nm) and one
+  in thick oxide (5 V devices, 11.75 nm), built the same way: a 1 / 0.5 um pFET whose poly gate has no contact to anything,
+  coupled to its drain by a MOS capacitor, with its source and well on `ua[2]` and its drain on the Kelvin pins (MODE 8 thin,
+  MODE 7 thick). The same readout and programming for both, so the two oxides compare directly.
 - A supply island on `ua[2]` with a 64-flop chain and an inverter chain at full placement density.
 - Supply taps at the tile centre and edge, and a 4-step load bank, for IR drop through the probe pin `ua[5]`.
 - A first-order delta-sigma modulator built from copies of the blocks of the modulator in tt_um_robutler_dsm on this
@@ -50,14 +58,14 @@ read address, and a write followed by one read frame returns the value as writte
 | 0x05 | MISR_LEN | run length in clock cycles (counts down) |
 | 0x06 | MISR_SIG (read) | the signature |
 | 0x07 | PROBE | [3:0] node on `ua[5]`: 1 O1P, 2 O1N, 3 VCM, 4 VBN, 5 VBP, 6 VCN, 7 VCP, 8 VDHI, 9 VDLO, 10 to 13 supply taps (VPWR centre, VPWR edge, VGND centre, VGND edge), 14 Kelvin low node, 15 path from `ua[0]`; 0 off |
-| 0x08 | MODE | [3:0] Kelvin structure (1 to 4 via chains licon+mcon, via, via2, via3; 5, 6 antenna devices A and B; 7, 8 combs), [4] `ua[3]` on the antenna gates, [5] keepers, [6] chain driver on, [7] driven level |
-| 0x09 | STATUS (read) | [3:0] via chain far ends, [5:4] comb short flags, [7] island chain output, [8] island active, [9] `ui[6]`, [10] `ui[5]`, [11] count overflow, [12] signature busy, [13] signature done, [14] count busy, [15] count done |
+| 0x08 | MODE | [3:0] Kelvin structure (1, 2 via chains licon+mcon, via; 3 poly resistor; 4 n-well resistor; 5 floating-gate nFET A, 6 reference nFET B; 7 thick-oxide floating-gate pFET; 8 thin-oxide floating-gate pFET), [4] `ua[3]` on the antenna gates, [5] keepers, [6] chain driver on, [7] driven level |
+| 0x09 | STATUS (read) | [3:0] via chain far ends, [4] thick floating-gate pFET drain, [5] thin floating-gate pFET drain (each 1 when it conducts), [7] island chain output, [8] island active, [9] `ui[6]`, [10] `ui[5]`, [11] count overflow, [12] signature busy, [13] signature done, [14] count busy, [15] count done |
 | 0x0A | SCRATCH | [7:0] |
 | 0x0B | CTRL2 | [3:0] load steps, [4] dither, [5] modulator power up, [6] modulator input to VCM, [7] routing-stress ring to `uio[7]`, [9:8] island chain input (0, 1, clk/16, LFSR), [10] island chain into the signature |
 
 Other pins: `ui[3]` scan enable, `ui[4]` scan in, `ui[5]` test mode (hold low in use), `ui[6]` island I/O enable, `ui[7]`
 echo in; `uo[1]` selected ring divided, `uo[2]` scan out, `uo[3]` modulator bit, `uo[4]` its sampling phase, `uo[5]` the
-comparator, `uo[6]` echo, `uo[7]` `clk` / 256; `uio[0..3]` via chain ends, `uio[4]` comb short, `uio[5]` signature done,
+comparator, `uo[6]` echo, `uo[7]` `clk` / 256; `uio[0..3]` via chain ends, `uio[4]` STATUS[5] or STATUS[4], `uio[5]` signature done,
 `uio[6]` island chain output, `uio[7]` routing-stress ring / 4096.
 
 **The programs, in order:**
@@ -75,8 +83,9 @@ comparator, `uo[6]` echo, `uo[7]` `clk` / 256; `uio[0..3]` via chain ends, `uio[
    each, then shift 200 more steps reading `uo[2]`: the 192 bits come out in order, then zeros. Clear `ui[3]` and `ui[5]`,
    restart the clock, reset, and read the ID.
 5. `p5_chains_combs_antenna`: MODE = keepers + chain driver at level 1, then 0: STATUS[3:0] and `uio[3:0]` read 0xF,
-   then 0x0. With MODE = 0 the comb flags STATUS[5:4] and `uio[4]` read 0. MODE = 0x15 and 0x16 put antenna device A and B
-   on the Kelvin pins with `ua[3]` on their gates: sweep `ua[3]` from 0 to 1.8 V and read the drain current on `ua[0]`.
+   then 0x0. STATUS[5:4] and `uio[4]` follow the floating-gate pFETs (step 9) and are recorded, not judged. MODE = 0x15 and 0x16 put nFET A (floating gate) and B
+   on the Kelvin pins with `ua[3]` on the control gate and the gate: sweep `ua[3]` from 0 to 1.8 V (modulator off) and read the
+   drain current on `ua[0]` (procedure below).
 6. `p6_island`: source `ua[2]` first. CTRL2 chain input = 1 and the island enable bit: STATUS[8] stays 0 until `ui[6]` is
    set. Then after 148 clocks STATUS[7] and `uio[6]` read 1; with input 0 they read 0; with input 1 folded into the
    signature (CTRL2 = 0x0500), seed 0x5EED and length 500 give the model's signature.
@@ -85,10 +94,67 @@ comparator, `uo[6]` echo, `uo[7]` `clk` / 256; `uio[0..3]` via chain ends, `uio[
 8. `p8_modulator`: set `ua[3]` (for example 1.05 V or 0.75 V, DC through at most 500 ohm), write CTRL2 = 0x0020 (power up,
    dither off, input not shorted), capture `uo[3]` on 4,096 rising edges of `uo[4]` after 12 clocks: the density of ones
    is inside 0.617 to 0.717 at 1.05 V and 0.283 to 0.383 at 0.75 V.
+9. `p9_floating_gate`: MODE = 8 (thin) or 7 (thick), keepers off, puts one floating-gate pFET on the Kelvin pins. With `ua[2]` at 1.8 V, sweep
+   `ua[0]` from 0 to 1.8 V with `ua[1]` as the remote sense and read the current: the first curve gives the gate charge the
+   process left on it, which is not known in advance. Inject with short pulses at a raised `ua[2]` (at most 3.3 V) with
+   `ua[0]` at 0 V, and read the curve after each pulse; then repeat the read over hours and days for retention. Erase is UV
+   on an open die only. `ua[2]` is also the island supply: keep `ui[6]` low and the island enable bit clear while it is above
+   1.8 V. Both devices share `ua[2]`, so a pulse programs the one whose drain is held at 0 V through its switch (MODE 7 or 8)
+   and only stresses the other, whose drain floats. Pulses above 1.8 V are a deliberate stress of 1.8 V devices, and they also
+   reach the island's cells: run the island
+   rows (`p2` ring 16, `p6`, island current) before any programming. Device simulation of this hookup predicts about 0.1 V per
+   1.6 s and 0.3 V in 25 s at 3.3 V (0.16 to 0.22 mA through the switch and pad, whose drop lowers the real voltage), and hours
+   to weeks per 0.1 V at 1.8 V for the thin device: use pulses of 1 to 10 s at the highest allowed voltage. The thick device
+   programs about 1000 times more slowly at pin voltages (about 5 mV in 10 min at 3.3 V, so hours per 0.1 V) and the model
+   predicts no retention loss through thick oxide (the thin device drifts about 10 to 35 mV per day), so the pair separates
+   program speed from retention. Both read the same way: the `ua[0]` voltage where the current falls to 1 nA is about
+   1.09 - 1.11 x the gate voltage at 0 V, readable for gate voltages of about -0.65 to +0.97 V.
+
+**Floating-gate nFET A against reference B (MODE 0x15, 0x16).** Write CTRL2 power_up = 0 first (`ua[3]` is also the
+modulator input) and keep `ua[3]` within 0 to 1.8 V. Hold the drain at 0.1 V (`ua[0]` force, `ua[1]` sense), sweep `ua[3]`
+from 0 to 1.8 V and read the current, for A then B. B reaches 1 uA at about 0.71 V (tt). A's gate sits on its charge, coupled
+to `ua[3]` by about 0.5 to 0.75 (device simulation, bias dependent), so read A in subthreshold: the `ua[3]` voltage where A
+carries 10 nA is about 1.70 / 1.47 / 0.99 / 0.28 V for a starting gate voltage of -0.6 / -0.3 / 0 / +0.3 V (tt; at +0.6 V
+and above A already carries 10 nA at 0 V), which covers -0.6 to +0.6 V at every corner. Programming within these pin limits
+is channel hot-electron injection with the drain at 1.8 V: about 10 minutes or more per 0.1 V, and no electrical erase.
+
+**Sheet resistors (MODE 3 poly, MODE 4 n-well).** Keepers off. Force a current into `ua[0]` and read `ua[1]` against PROBE 14
+on `ua[5]` (the bottom end through the low-side switch): R = (V(`ua[1]`) - V(PROBE 14)) / I. Poly: 100 uA, nominal 6.86 kOhm
+(50.8 ohm per square, the corners of the serpentine and the contacts included). N-well: 1 uA, nominal 75 kOhm (1,700 ohm per
+square; the kit's low and high corners give 55 to 96 kOhm, the taps add about 0.3 kOhm); then step 0.1 to 10 uA: the
+n-well/substrate junction under the bar is reverse biased along it, so R rises with the voltage (an estimated 10 to 30 % by
+1.5 V), which gives the doping near the junction.
+
+**Floating-gate pFETs, expected curves (thin-oxide device, MODE 8, first).** SPICE (ngspice 45, sky130 corner models, 25 C) of the Kelvin switch and the
+device on the tile's LVS netlist, `ua[2]` = 1.8 V, `ua[0]` ramped 0 to 1.8 V in 1 ms, the stored charge set as the gate
+voltage with `ua[0]` at 0 V. The coupling of the drain to the gate is about 0.5 at a high gate voltage and about 0.9 at a
+low one. Injection adds electrons to the gate, which lowers its voltage and raises the current at the same drain voltage.
+
+| Gate at `ua[0]` = 0 V | Current out of `ua[0]` at 0 V, tt / ss / ff | at 0.3 V, tt | `ua[0]` where the current falls to 100 nA, tt |
+|---|---|---|---|
+| 0.0 V | 48.8 / 39.6 / 57.9 uA | 32.5 uA | 1.68 V |
+| 0.3 V | 22.5 / 17.5 / 28.2 uA | 9.3 uA | 0.91 V |
+| 0.6 V | 5.8 / 4.0 / 8.2 uA | 0.52 uA | 0.42 V |
+| 0.9 V | 0.20 / 0.10 / 0.40 uA | 2 nA | 0.05 V |
+| 1.2 V | 1 / 0.4 / 3 nA | off | below 0 V |
+
+Thick-oxide device (MODE 7), same conditions:
+
+| Gate at `ua[0]` = 0 V | Current out of `ua[0]` at 0 V, tt / ss / ff | at 0.3 V, tt | `ua[0]` where the current falls to 100 nA, tt |
+|---|---|---|---|
+| -0.6 V | 75.3 / 59.9 / 92.0 uA | 59.1 uA | 1.78 V |
+| -0.3 V | 54.2 / 41.6 / 68.1 uA | 40.2 uA | 1.74 V |
+| 0.0 V | 35.0 / 25.6 / 46.0 uA | 22.9 uA | 1.41 V |
+| 0.3 V | 18.8 / 12.5 / 26.7 uA | 9.0 uA | 0.91 V |
+| 0.6 V | 6.7 / 3.5 / 11.3 uA | 1.0 uA | 0.47 V |
+
+There is no floating-gate model in the process kit: the curves are a plain pFET at an assumed charge, without gate leakage
+or injection. The measurement is the point of the structure (calibration of device simulation).
 
 ## External hardware
 
-A source-measure unit with two channels (Kelvin force and sense, and the island supply), and the demo board's
+A source-measure unit with two channels (Kelvin force and sense, and the island supply, which is also the floating-gate
+pFET's source), and the demo board's
 microcontroller for SPI and the counters.
 
 ## Results
@@ -100,8 +166,8 @@ except the Tiny Tapeout precheck, which is Tiny Tapeout's own.
 |---|---|
 | Tiny Tapeout precheck (tt-support-tools 21568ef7, and the GitHub action) | pass: 17 checks, 0 failures, 0 errors; Magic full DRC count 0 |
 | DRC | 0 findings, with certificate replay accepted (445 of 456 rules judged) |
-| LVS | match, certificate accepted: 18,796 layout devices, 9,617 nets, including the island supply |
-| Antenna | 0 violations; the antenna-pair witness sits at about 92 % of the limit by design |
+| LVS | match, certificate accepted: 18,800 layout devices, 9,619 nets, including the island supply and both floating gates |
+| Antenna | 0 violations; the floating gate of nFET A carries a met3 line at about 92 % of the antenna limit by design |
 | Static timing of the two digital blocks (core and supply island), with signal integrity | met at ss, tt and ff; worst hold +16.3 ps (core) and +12.1 ps (island), both at ff |
 | Gate-level simulation of the digital blocks with extracted delays (SDF) | cocotb 8 of 8 tests pass at tt, ss and ff |
 | RTL simulation | cocotb 9 of 9 tests pass |
@@ -110,27 +176,29 @@ except the Tiny Tapeout precheck, which is Tiny Tapeout's own.
 The analog top is checked by LVS and the post-layout modulator simulation, not by gate-level simulation. Extraction is
 capacitance only, so timing and modulator results do not include wire resistance. The ss side of the probe-voltage bands is
 not judged, and the supply taps (PROBE 10 to 13) have no expected value. The expected values for the other structures are in
-expected.json (sha256 above).
+expected.json (sha256 above). Its comb 7 and comb 8 rows describe the two combs that the floating-gate pFETs replaced and do not apply.
 
 ### Bring-up programs in simulation
 
 The programs of "How to test", run in the simulation twin: the gate-level netlists of the two digital blocks with the
-SDF of each corner (interconnect delays left out), Icarus Verilog, clk 1.024 MHz, analog blocks as behavioural stand-ins. See
+SDF of each corner (with wire delays; each ring's arcs as the ring prediction takes them), Icarus Verilog, clk 1.024 MHz, analog blocks as behavioural stand-ins. See
 `docs/bringup-results.md` for every number.
 
 | Program | tt 25 C 1.80 V | ss 100 C 1.60 V | ff -40 C 1.95 V |
 |---|---|---|---|
 | `p1_registers` | PASS (49 of 49 checks) | PASS (49 of 49 checks) | PASS (49 of 49 checks) |
-| `p2_rings` | PASS (17 of 17 checks) | PASS (17 of 17 checks) | FAIL (1 of 17 checks) |
+| `p2_rings` | PASS (17 of 17 checks) | PASS (17 of 17 checks) | PASS (17 of 17 checks) |
 | `p3_signature` | PASS (7 of 7 checks) | PASS (7 of 7 checks) | PASS (7 of 7 checks) |
 | `p4_scan` | PASS (3 of 3 checks) | PASS (3 of 3 checks) | PASS (3 of 3 checks) |
-| `p5_chains_combs_antenna` | PASS (7 of 7 checks) | PASS (7 of 7 checks) | PASS (7 of 7 checks) |
+| `p5_chains_combs_antenna` | PASS (5 of 5 checks, 2 recorded) | PASS (5 of 5 checks, 2 recorded) | PASS (5 of 5 checks, 2 recorded) |
 | `p6_island` | PASS (5 of 5 checks) | PASS (5 of 5 checks) | PASS (5 of 5 checks) |
 | `p7_load_probe` | PASS (37 of 37 checks) | PASS (37 of 37 checks) | PASS (37 of 37 checks) |
 | `p8_modulator_1.05V` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
 | `p8_modulator_0.75V` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
+| `p9_floating_gate` | PASS (2 of 2 checks) | PASS (2 of 2 checks) | PASS (2 of 2 checks) |
+| `p10_charplan` | PASS (91 of 91 checks, 31 recorded) | PASS (82 of 82 checks, 40 recorded) | PASS (91 of 91 checks, 31 recorded) |
 
-The ring frequencies in the twin come from the SDF cell delays without the interconnect delays, so they run fast: at tt, 3 to 9 % above the static-timing value for the 31-stage rings, the path replicas and the island ring, and 16 to 26 % for the 15-stage rings (6 to 10 and 13 to 15), whose stages are fastest so the missing wire delay is a larger share (ring 10, met4, is the largest). At ff that puts every ring above the band, whose upper edge is the ff static-timing value with the interconnect delays: the FAIL at ff is the twin's missing wire delay, not a prediction for silicon. Every ring oscillates at every corner, and with no ring selected COUNT stays 0. On the board the programs judge silicon against the static-timing band.
+The twin uses the sign-off SDF with its wire delays and with each ring's arcs as the ring prediction takes them (two cut timing runs; the plain SDF lacks the ring enable gate's feedback arc, which the timing constraints disable to break the loop). Every ring then runs within 1.3 % of its static-timing value at tt, and at ss and ff on that corner's band edge within two counts of the 1,024-clock window, so the twin judges each ring against its own corner's static-timing value within two count steps; on the board, with no corner, the band is the verdict. Every ring oscillates at every corner, and with no ring selected COUNT stays 0.
 
 
 ## Figures
@@ -149,7 +217,7 @@ The ring frequencies in the twin come from the SDF cell delays without the inter
 
 ![sch kelvin](images/sch-kelvin.svg)
 
-*One Kelvin-switched structure (a 200-cut via chain), drawn from the Kelvin switch netlist. The antenna pair and the combs use the same switch cell.*
+*One Kelvin-switched structure (a 200-cut via chain), drawn from the Kelvin switch netlist. The two nFETs, the sheet resistors and the two floating-gate pFETs use the same switch cell.*
 
 ![sch probe mux](images/sch-probe-mux.svg)
 
