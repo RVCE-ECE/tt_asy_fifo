@@ -1,0 +1,51 @@
+# Tiny Tapeout SKY130 project metadata
+project:
+  title: Traffic Light Controller
+  author: Tiago M Dias
+  discord: ''
+  description: Configurable traffic light controller with request memory and hexadecimal
+    countdown display
+  language: Verilog
+  clock_hz: 1024
+  tiles: 1x1
+  top_module: tt_um_tmdias_traffic_light_controller
+  source_files:
+  - button_debouncer.v
+  - clock_divider.v
+  - comparator.v
+  - control_unit.v
+  - dff.v
+  - down_counter.v
+  - hex_to_7seg_decoder.v
+  - mux2.v
+  - register.v
+  - reset_synchronizer.v
+  - traffic_light_controller.v
+  - tt_um_tmdias_traffic_light_controller.v
+  - up_counter.v
+pinout:
+  ui[0]: BUTTON
+  ui[1]: TIME_GUARD[0]
+  ui[2]: TIME_GUARD[1]
+  ui[3]: TIME_GUARD[2]
+  ui[4]: TIME_RED_ON[0]
+  ui[5]: TIME_RED_ON[1]
+  ui[6]: TIME_RED_ON[2]
+  ui[7]: TIME_RED_ON[3]
+  uo[0]: SEG_A
+  uo[1]: SEG_B
+  uo[2]: SEG_C
+  uo[3]: SEG_D
+  uo[4]: SEG_E
+  uo[5]: SEG_F
+  uo[6]: SEG_G
+  uo[7]: BUTTON_MEM (DP)
+  uio[0]: RED
+  uio[1]: YELLOW
+  uio[2]: GREEN
+  uio[3]: STATE[0]
+  uio[4]: STATE[1]
+  uio[5]: STATE[2]
+  uio[6]: OSC_1HZ
+  uio[7]: MATCH_GUARD
+yaml_version: 6
