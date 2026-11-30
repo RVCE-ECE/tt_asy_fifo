@@ -1,0 +1,52 @@
+# Tiny Tapeout project information
+project:
+  title:        "Markov Chain - PageRank"
+  author:       "Nitika Chakkirala, Helen Choi"
+  discord:      "nikki2358, heleny_0927"
+  description:  "Markov Chain PageRank Engine: iterative 6x6 matrix-vector multiplication using a single reusable MAC unit."
+  language:     "SystemVerilog"
+  clock_hz:     50000000
+
+  tiles: "2x2"
+
+  top_module:  "tt_um_nitikac24_hchoi2927_pagerank"
+
+  source_files:
+    - "project.v"
+    - "markov_top.sv"
+    - "mac_unit.sv"
+    - "transition_mem.sv"
+
+pinout:
+  # Inputs
+  ui[0]: "start"
+  ui[1]: "rd_en"
+  ui[2]: "rd_addr[0]"
+  ui[3]: "rd_addr[1]"
+  ui[4]: "rd_addr[2]"
+  ui[5]: ""
+  ui[6]: ""
+  ui[7]: ""
+
+  # Outputs
+  uo[0]: "done"
+  uo[1]: "rd_data[8]"
+  uo[2]: "rd_data[9]"
+  uo[3]: "rd_data[10]"
+  uo[4]: ""
+  uo[5]: ""
+  uo[6]: ""
+  uo[7]: ""
+
+  # Bidirectional pins
+  uio[0]: "rd_data[0]"
+  uio[1]: "rd_data[1]"
+  uio[2]: "rd_data[2]"
+  uio[3]: "rd_data[3]"
+  uio[4]: "rd_data[4]"
+  uio[5]: "rd_data[5]"
+  uio[6]: "rd_data[6]"
+  uio[7]: "rd_data[7]"
+
+# Do not change!
+yaml_version: 6
