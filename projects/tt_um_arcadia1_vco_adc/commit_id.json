@@ -1,8 +1,8 @@
 {
   "app": "custom_gds action",
   "repo": "https://github.com/Arcadia-1/tt-vco-adc",
-  "commit": "1704bf27e51285822c2c1d274818e89b9b237675",
-  "workflow_url": "https://github.com/Arcadia-1/tt-vco-adc/actions/runs/46301163111",
+  "commit": "e64fa8031084774ec8c21eefd26861051163ad33",
+  "workflow_url": "https://github.com/Arcadia-1/tt-vco-adc/actions/runs/46307392596",
   "project_id": 6766,
   "sort_id": 1795793939167,
   "analog": true
