@@ -37,7 +37,7 @@ pinout:
   # Bidirectional pins
   uio[0]: "SC_0"
   uio[1]: "SC_1"
-  uio[2]: "DCC"
+  uio[2]: "CMP"
   uio[3]: "MUX_0"
   uio[4]: "MUX_1"
   uio[5]: "MUX_2"
