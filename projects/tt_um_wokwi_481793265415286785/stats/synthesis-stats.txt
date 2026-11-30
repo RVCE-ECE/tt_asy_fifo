@@ -11,10 +11,10 @@
         3        - public wire bits
         3        - ports
         3        - port bits
-        1    7.507 cells
-        1    7.507   sky130_fd_sc_hd__and2_2
+        1    6.256 cells
+        1    6.256   sky130_fd_sc_hd__and2_1
 
-   Chip area for module '\and_cell': 7.507200
+   Chip area for module '\and_cell': 6.256000
      of which used for sequential elements: 0.000000 (0.00%)
 
 === dffr_cell ===
@@ -30,7 +30,7 @@
         5        - port bits
         3   33.782 cells
         1   26.275   sky130_fd_sc_hd__dfrtp_2
-        2    7.507   sky130_fd_sc_hd__inv_2
+        2    7.507   sky130_fd_sc_hd__inv_1
 
    Chip area for module '\dffr_cell': 33.782400
      of which used for sequential elements: 26.275200 (77.78%)
@@ -46,13 +46,13 @@
         6        - public wire bits
         6        - ports
         6        - port bits
-        4   51.299 cells
+        4   48.797 cells
         1   35.034   sky130_fd_sc_hd__dfbbn_2
-        2    7.507   sky130_fd_sc_hd__inv_2
-        1    8.758   sky130_fd_sc_hd__nand2b_2
+        2    7.507   sky130_fd_sc_hd__inv_1
+        1    6.256   sky130_fd_sc_hd__nand2b_1
 
-   Chip area for module '\dffsr_cell': 51.299200
-     of which used for sequential elements: 35.033600 (68.29%)
+   Chip area for module '\dffsr_cell': 48.796800
+     of which used for sequential elements: 35.033600 (71.79%)
 
 === mux_cell ===
 
@@ -82,10 +82,10 @@
         3        - public wire bits
         3        - ports
         3        - port bits
-        1    6.256 cells
-        1    6.256   sky130_fd_sc_hd__nand2_2
+        1    3.754 cells
+        1    3.754   sky130_fd_sc_hd__nand2_1
 
-   Chip area for module '\nand_cell': 6.256000
+   Chip area for module '\nand_cell': 3.753600
      of which used for sequential elements: 0.000000 (0.00%)
 
 === nor_cell ===
@@ -99,10 +99,10 @@
         3        - public wire bits
         3        - ports
         3        - port bits
-        1    6.256 cells
-        1    6.256   sky130_fd_sc_hd__nor2_2
+        1    3.754 cells
+        1    3.754   sky130_fd_sc_hd__nor2_1
 
-   Chip area for module '\nor_cell': 6.256000
+   Chip area for module '\nor_cell': 3.753600
      of which used for sequential elements: 0.000000 (0.00%)
 
 === not_cell ===
@@ -117,7 +117,7 @@
         2        - ports
         2        - port bits
         1    3.754 cells
-        1    3.754   sky130_fd_sc_hd__inv_2
+        1    3.754   sky130_fd_sc_hd__inv_1
 
    Chip area for module '\not_cell': 3.753600
      of which used for sequential elements: 0.000000 (0.00%)
@@ -134,7 +134,7 @@
         3        - ports
         3        - port bits
         1    6.256 cells
-        1    6.256   sky130_fd_sc_hd__or2_2
+        1    6.256   sky130_fd_sc_hd__or2_1
 
    Chip area for module '\or_cell': 6.256000
      of which used for sequential elements: 0.000000 (0.00%)
@@ -144,27 +144,27 @@
         +----------Local Count, excluding submodules.
         |        +-Local Area, excluding submodules.
         |        | 
-      147        - wires
-      161        - wire bits
-      140        - public wires
-      154        - public wire bits
+      179        - wires
+      193        - wire bits
+      172        - public wires
+      186        - public wire bits
         4        - ports
        18        - port bits
-       15   58.806 cells
-        2    10.01   sky130_fd_sc_hd__buf_2
-       13   48.797   sky130_fd_sc_hd__conb_1
-      130        - submodules
-       21        -   and_cell
-       27        -   dffr_cell
+       15   66.314 cells
+        8   40.038   sky130_fd_sc_hd__buf_2
+        7   26.275   sky130_fd_sc_hd__conb_1
+      162        - submodules
+       27        -   and_cell
+       30        -   dffr_cell
         7        -   dffsr_cell
        30        -   mux_cell
         2        -   nand_cell
-       12        -   nor_cell
-        4        -   not_cell
-        3        -   or_cell
+       21        -   nor_cell
+       11        -   not_cell
+       10        -   or_cell
        24        -   xor_cell
 
-   Chip area for module '\tt_um_wokwi_481793265415286785': 58.806400
+   Chip area for module '\tt_um_wokwi_481793265415286785': 66.313600
      of which used for sequential elements: 0.000000 (0.00%)
 
 === xor_cell ===
@@ -178,10 +178,10 @@
         3        - public wire bits
         3        - ports
         3        - port bits
-        1   16.266 cells
-        1   16.266   sky130_fd_sc_hd__xor2_2
+        1    8.758 cells
+        1    8.758   sky130_fd_sc_hd__xor2_1
 
-   Chip area for module '\xor_cell': 16.265600
+   Chip area for module '\xor_cell': 8.758400
      of which used for sequential elements: 0.000000 (0.00%)
 
 === design hierarchy ===
@@ -189,53 +189,53 @@
         +----------Count including submodules.
         |        +-Area including submodules.
         |        | 
-      220 2.34E+03 tt_um_wokwi_481793265415286785
-        1    7.507 and_cell
+      258 2.33E+03 tt_um_wokwi_481793265415286785
+        1    6.256 and_cell
         3   33.782 dffr_cell
-        4   51.299 dffsr_cell
+        4   48.797 dffsr_cell
         1   11.261 mux_cell
-        1    6.256 nand_cell
-        1    6.256 nor_cell
+        1    3.754 nand_cell
+        1    3.754 nor_cell
         1    3.754 not_cell
         1    6.256 or_cell
-        1   16.266 xor_cell
+        1    8.758 xor_cell
 
         +----------Count including submodules.
         |        +-Area including submodules.
         |        | 
-      686        - wires
-      700        - wire bits
-      631        - public wires
-      645        - public wire bits
-      495        - ports
-      509        - port bits
+      816        - wires
+      830        - wire bits
+      758        - public wires
+      772        - public wire bits
+      590        - ports
+      604        - port bits
         -        - memories
         -        - memory bits
         -        - processes
-      220 2.34E+03 cells
-       21  157.651   sky130_fd_sc_hd__and2_2
-        2    10.01   sky130_fd_sc_hd__buf_2
-       13   48.797   sky130_fd_sc_hd__conb_1
+      258 2.33E+03 cells
+       27  168.912   sky130_fd_sc_hd__and2_1
+        8   40.038   sky130_fd_sc_hd__buf_2
+        7   26.275   sky130_fd_sc_hd__conb_1
         7  245.235   sky130_fd_sc_hd__dfbbn_2
-       27   709.43   sky130_fd_sc_hd__dfrtp_2
-       72  270.259   sky130_fd_sc_hd__inv_2
+       30  788.256   sky130_fd_sc_hd__dfrtp_2
+       85  319.056   sky130_fd_sc_hd__inv_1
        30  337.824   sky130_fd_sc_hd__mux2_1
-        2   12.512   sky130_fd_sc_hd__nand2_2
-        7   61.309   sky130_fd_sc_hd__nand2b_2
-       12   75.072   sky130_fd_sc_hd__nor2_2
-        3   18.768   sky130_fd_sc_hd__or2_2
-       24  390.374   sky130_fd_sc_hd__xor2_2
-      130 2.28E+03 submodules
-       21  157.651   and_cell
-       27  912.125   dffr_cell
-        7  359.094   dffsr_cell
+        2    7.507   sky130_fd_sc_hd__nand2_1
+        7   43.792   sky130_fd_sc_hd__nand2b_1
+       21   78.826   sky130_fd_sc_hd__nor2_1
+       10    62.56   sky130_fd_sc_hd__or2_1
+       24  210.202   sky130_fd_sc_hd__xor2_1
+      162  2262.17 submodules
+       27  168.912   and_cell
+       30 1.01E+03   dffr_cell
+        7  341.578   dffsr_cell
        30  337.824   mux_cell
-        2   12.512   nand_cell
-       12   75.072   nor_cell
-        4   15.014   not_cell
-        3   18.768   or_cell
-       24  390.374   xor_cell
+        2    7.507   nand_cell
+       21   78.826   nor_cell
+       11    41.29   not_cell
+       10    62.56   or_cell
+       24  210.202   xor_cell
 
-   Chip area for top module '\tt_um_wokwi_481793265415286785': 2337.241600
-     of which used for sequential elements: 954.665600 (40.85%)
+   Chip area for top module '\tt_um_wokwi_481793265415286785': 2328.483200
+     of which used for sequential elements: 1033.491200 (44.38%)
 

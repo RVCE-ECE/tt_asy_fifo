@@ -4,7 +4,7 @@ project:
   title:        "tt_um_pettit_micropwm"      # Project title
   author:       "Ken Pettit"      # Your name
   discord:      "busy_courgette_50064"      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "Single channel PWM with 2 outputs"
+  description:  "Single channel PWM with 2 outputs and a one-shot mode"
   language:     "Wokwi" # other examples include SystemVerilog, Amaranth, VHDL, etc
   clock_hz:     50      # Clock frequency in Hz (or 0 if not applicable)
 
@@ -18,21 +18,21 @@ pinout:
   ui[0]: "DATA"
   ui[1]: "STROBE"
   ui[2]: "DISABLE"
-  ui[3]: ""
-  ui[4]: ""
-  ui[5]: ""
-  ui[6]: ""
-  ui[7]: ""
+  ui[3]: "COUNT_EN"
+  ui[4]: "PWM0_INV"
+  ui[5]: "PWM1_INV"
+  ui[6]: "TRIGGER"
+  ui[7]: "ONESHOT"
 
   # Outputs
   uo[0]: "pwm_0"
   uo[1]: "pwm_1"
-  uo[2]: ""
-  uo[3]: ""
-  uo[4]: ""
-  uo[5]: ""
-  uo[6]: ""
-  uo[7]: ""
+  uo[2]: "count[0] (when COUNT_EN is high)"
+  uo[3]: "count[1] (when COUNT_EN is high)"
+  uo[4]: "count[2] (when COUNT_EN is high)"
+  uo[5]: "count[3] (when COUNT_EN is high)"
+  uo[6]: "inverted pwm_0 (when PWM0_INV is high), else count[4] (when COUNT_EN is high)"
+  uo[7]: "inverted pwm_1 (when PWM1_INV is high), else count[5] (when COUNT_EN is high)"
 
   # Bidirectional pins
   uio[0]: ""
